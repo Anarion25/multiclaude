@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>MultiClaude</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/wails/runtime.js"></script>
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="bar" style="--wails-draggable: drag">
+    <h1>MultiClaude</h1>
+    <nav class="filters" id="filters" style="--wails-draggable: no-drag"></nav>
+    <div class="tools" style="--wails-draggable: no-drag">
+      <input id="search" type="search" placeholder="Rechercher un projet ou un thread">
+      <div class="toggle" role="group" aria-label="Affichage">
+        <button data-view="grid" class="on">Mosaïque</button>
+        <button data-view="list">Liste</button>
+      </div>
+    </div>
+  </header>
+  <main id="content"></main>
+  <footer id="status"></footer>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "project": {"id": "chan_016QaWNZm6keaSDNCKQtFLNz", "name": "MULTICLAUDE", "url": "https://claude.ai/code/project/chan_016QaWNZm6keaSDNCKQtFLNz"},
+  "thread": {"id": "cmsg_016QaWNZm6keaSDNCKQtFLNzMCSyC3BrP2tFMwUgjgRFCY", "title": "Créer le tableau de bord MultiClaude", "url": "https://claude.ai/code/project/chan_016QaWNZm6keaSDNCKQtFLNz?thread=cmsg_016QaWNZm6keaSDNCKQtFLNzMCSyC3BrP2tFMwUgjgRFCY"},
+  "state": "review_ready",
+  "progress": {"done": 6, "total": 7},
+  "current_step": "Tests, README et pull request",
+  "summary": "Prototype Wails + PostgreSQL : liste, mosaïque, ingestion des états.",
+  "needs_you": "",
+  "updated_at": "2026-12-17T11:00:00Z"
+}
