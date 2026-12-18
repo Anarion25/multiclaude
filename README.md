@@ -16,8 +16,12 @@ brew install go postgresql@16
 brew services start postgresql@16
 make db                          # crée la base « multiclaude »
 make demo                        # facultatif : deux fiches d'exemple
-make run
+make app                         # installe ~/Applications/MultiClaude.app
 ```
+
+Lance ensuite MultiClaude depuis Spotlight (cmd + espace) ; clic droit sur l'icône du Dock → Options → Garder dans le Dock pour l'y épingler. `make run` lance l'app sans l'installer.
+
+PostgreSQL Homebrew écoute ici sur le port 5433 (plusieurs projets partagent ce serveur).
 
 Configuration par variables d'environnement :
 
@@ -34,11 +38,12 @@ Les migrations s'appliquent au démarrage.
 ## Tests
 
 ```sh
-createdb multiclaude_test
+createdb -p 5433 multiclaude_test
 MULTICLAUDE_TEST_DATABASE_URL=postgres://localhost:5433/multiclaude_test?sslmode=disable make test
 ```
 
 ## Limites connues
 
 - Si l'app Claude n'ouvre pas le thread demandé, MultiClaude se rabat sur le navigateur.
+- En mode `window`, la fenêtre intégrée a sa propre session claude.ai : connecte‑toi une fois par e‑mail et tape le **code** affiché après le clic sur le lien (le lien seul connecte le navigateur, pas l'app).
 - Un thread n'apparaît que s'il applique la convention de publication.
