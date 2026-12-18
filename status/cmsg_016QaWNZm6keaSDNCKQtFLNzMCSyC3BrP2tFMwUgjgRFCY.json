@@ -1,11 +1,22 @@
 {
   "version": 1,
-  "project": {"id": "chan_016QaWNZm6keaSDNCKQtFLNz", "name": "MULTICLAUDE", "url": "https://claude.ai/code/project/chan_016QaWNZm6keaSDNCKQtFLNz"},
-  "thread": {"id": "cmsg_016QaWNZm6keaSDNCKQtFLNzMCSyC3BrP2tFMwUgjgRFCY", "title": "Créer le tableau de bord MultiClaude", "url": "https://claude.ai/code/project/chan_016QaWNZm6keaSDNCKQtFLNz?thread=cmsg_016QaWNZm6keaSDNCKQtFLNzMCSyC3BrP2tFMwUgjgRFCY"},
-  "state": "working",
-  "progress": {"done": 2, "total": 4},
-  "current_step": "Installer la nouvelle version sur ton Mac",
-  "summary": "États synchronisés via GitHub, Répondre ouvre l'app Claude.",
-  "needs_you": "",
-  "updated_at": "2026-12-18T17:45:34Z"
+  "project": {
+    "id": "chan_016QaWNZm6keaSDNCKQtFLNz",
+    "name": "MULTICLAUDE",
+    "url": "https://claude.ai/code/project/chan_016QaWNZm6keaSDNCKQtFLNz"
+  },
+  "thread": {
+    "id": "cmsg_016QaWNZm6keaSDNCKQtFLNzMCSyC3BrP2tFMwUgjgRFCY",
+    "title": "Créer le tableau de bord MultiClaude",
+    "url": "https://claude.ai/code/project/chan_016QaWNZm6keaSDNCKQtFLNz?thread=cmsg_016QaWNZm6keaSDNCKQtFLNzMCSyC3BrP2tFMwUgjgRFCY"
+  },
+  "state": "blocked",
+  "progress": {
+    "done": 4,
+    "total": 5
+  },
+  "current_step": "Ajouter la consigne de publication aux projets",
+  "summary": "Module terminé et installé : synchro GitHub, Répondre via l'app Claude.",
+  "needs_you": "Clique sur Répondre et confirme que l'app Claude ouvre bien ce thread ; valide l'ajout de la consigne au projet.",
+  "updated_at": "2026-12-18T17:48:52Z"
 }
