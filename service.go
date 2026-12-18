@@ -64,11 +64,24 @@ func (s *DashboardService) OpenThread(ctx context.Context, id string) error {
 	case ReplyBrowser:
 		return openURL(ctx, "", t.URL)
 	default:
-		if err := openURL(ctx, "Claude", t.URL); err != nil {
-			return openURL(ctx, "", t.URL)
+		// L'app Claude refuse les liens https (« invalid protocol ») : elle n'accepte que son schéma claude://.
+		if deep, ok := claudeAppURL(t.URL); ok {
+			if err := openURL(ctx, "", deep); err == nil {
+				return nil
+			}
 		}
-		return nil
+		return openURL(ctx, "", t.URL)
 	}
+}
+
+// claudeAppURL traduit un lien https://claude.ai/code/… en lien claude://code/…,
+// que l'app Claude pour Mac ouvre directement sur le bon projet et le bon thread.
+func claudeAppURL(url string) (string, bool) {
+	rest, ok := strings.CutPrefix(url, "https://claude.ai/code/")
+	if !ok || rest == "" {
+		return "", false
+	}
+	return "claude://code/" + rest, true
 }
 
 func (s *DashboardService) openWindow(id, title, url string) {
