@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "project": {"id": "demo_projet", "name": "Démo", "url": ""},
+  "thread": {"id": "demo_thread_bloque", "title": "Exemple de thread qui t'attend", "url": ""},
+  "state": "blocked",
+  "progress": {"done": 2, "total": 5},
+  "current_step": "Choix de l'hébergement",
+  "summary": "Fichier de démonstration, à supprimer.",
+  "needs_you": "Choisis entre Render et Neon pour l'hébergement.",
+  "updated_at": "2026-12-17T09:30:00Z"
+}
