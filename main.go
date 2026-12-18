@@ -13,6 +13,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
+	"github.com/Anarion25/multiclaude/internal/ghsync"
 	"github.com/Anarion25/multiclaude/internal/ingest"
 	"github.com/Anarion25/multiclaude/internal/store"
 )
@@ -31,7 +32,7 @@ func main() {
 	}
 	defer db.Close()
 
-	svc := &DashboardService{store: db, statusDir: cfg.StatusDir}
+	svc := &DashboardService{store: db, statusDir: cfg.StatusDir, replyMode: cfg.ReplyMode}
 
 	app := application.New(application.Options{
 		Name:        "MultiClaude",
@@ -60,6 +61,14 @@ func main() {
 		OnChange: func() { app.Event.Emit("threads:changed") },
 		Log:      slog.Default(),
 	}
+	if cfg.StatusRepo != "" {
+		if run, err := ghsync.GhRunner(); err != nil {
+			slog.Warn("synchronisation GitHub désactivée", "err", err)
+		} else {
+			sy := &ghsync.Syncer{Repo: cfg.StatusRepo, Branch: cfg.StatusBranch, Folder: "status", Dir: cfg.StatusDir, Run: run}
+			go sy.Loop(ctx)
+		}
+	}
 	go func() {
 		if err := w.Run(ctx); err != nil {
 			slog.Error("surveillance du dossier d'état", "err", err)
@@ -72,15 +81,30 @@ func main() {
 }
 
 type config struct {
-	DatabaseURL string
-	StatusDir   string
+	DatabaseURL  string
+	StatusDir    string
+	StatusRepo   string
+	StatusBranch string
+	ReplyMode    string
 }
 
 func loadConfig() config {
 	home, _ := os.UserHomeDir()
 	c := config{
-		DatabaseURL: "postgres://localhost:5433/multiclaude?sslmode=disable",
-		StatusDir:   filepath.Join(home, "MultiClaude", "status"),
+		DatabaseURL:  "postgres://localhost:5433/multiclaude?sslmode=disable",
+		StatusDir:    filepath.Join(home, "MultiClaude", "status"),
+		StatusRepo:   "Anarion25/multiclaude",
+		StatusBranch: "status",
+		ReplyMode:    "claude-app",
+	}
+	if v, ok := os.LookupEnv("MULTICLAUDE_STATUS_REPO"); ok {
+		c.StatusRepo = v // vide : synchronisation GitHub désactivée
+	}
+	if v := os.Getenv("MULTICLAUDE_STATUS_BRANCH"); v != "" {
+		c.StatusBranch = v
+	}
+	if v := os.Getenv("MULTICLAUDE_REPLY"); v != "" {
+		c.ReplyMode = v
 	}
 	if v := os.Getenv("MULTICLAUDE_DATABASE_URL"); v != "" {
 		c.DatabaseURL = v

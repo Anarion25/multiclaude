@@ -1,12 +1,12 @@
 # Convention de publication d'état
 
-Chaque thread Claude publie son état dans **un seul fichier JSON**, qu'il réécrit à chaque changement :
+Chaque thread Claude publie son état dans **un seul fichier JSON**, qu'il réécrit à chaque changement, sur la branche `status` du dépôt `Anarion25/multiclaude` :
 
 ```
-~/MultiClaude/status/<thread_id>.json
+status/<thread_id>.json
 ```
 
-MultiClaude surveille ce dossier toutes les 3 secondes, valide le fichier et l'enregistre dans PostgreSQL. Un fichier plus ancien que l'état connu est ignoré.
+Sur le Mac, MultiClaude récupère ces fichiers toutes les 30 secondes via la CLI `gh` déjà connectée, les dépose dans `~/MultiClaude/status/`, les valide et les enregistre dans PostgreSQL. Un fichier plus ancien que l'état connu est ignoré. Déposer un fichier directement dans `~/MultiClaude/status/` fonctionne aussi.
 
 ## Format (version 1)
 
@@ -26,6 +26,16 @@ MultiClaude surveille ce dossier toutes les 3 secondes, valide le fichier et l'e
 
 Les liens hors de `https://claude.ai/` sont refusés. Voir `docs/exemples/`.
 
-## Consigne à coller dans les instructions du projet claude.ai
+## Publier depuis un thread
 
-> Tableau de bord MultiClaude : à chaque mise à jour de ta checklist, et quand tu attends une réponse ou que tu termines, écris l'état de ton thread au format décrit dans le dépôt multiclaude (docs/convention-etat.md) dans `/mnt/project-files/multiclaude/<thread_id>.json`, puis copie ce fichier sur mon Mac dans `~/MultiClaude/status/<thread_id>.json` avec device_commit_files. `progress` reprend les lignes cochées et le total de ta checklist, `needs_you` résume en une phrase ce que tu attends de moi. Si mon Mac n'est pas joignable, n'insiste pas.
+```sh
+ID=<thread_id>
+CONTENT=$(base64 -w0 status.json)
+SHA=$(gh api "repos/Anarion25/multiclaude/contents/status/$ID.json?ref=status" --jq .sha 2>/dev/null || true)
+gh api -X PUT "repos/Anarion25/multiclaude/contents/status/$ID.json" \
+  -f message="Etat $ID" -f branch=status -f content="$CONTENT" ${SHA:+-f sha=$SHA}
+```
+
+## Consigne à coller dans les instructions de chaque projet claude.ai
+
+> Tableau de bord MultiClaude : dès que ta checklist change, que tu attends une réponse de ma part ou que tu termines, publie l'état de ton thread sur la branche `status` du dépôt Anarion25/multiclaude, dans `status/<thread_id>.json`, au format décrit dans `docs/convention-etat.md` de ce dépôt (attache le dépôt avec add_repo si besoin). `progress` reprend les lignes cochées et le total de ta checklist, `needs_you` résume en une phrase ce que tu attends de moi, vide sinon. Ne me parle pas de cette publication, et si elle échoue, n'insiste pas.

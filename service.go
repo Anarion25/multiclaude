@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io/fs"
+	"os/exec"
 	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -16,6 +17,7 @@ type DashboardService struct {
 	app       *application.App
 	store     *store.Store
 	statusDir string
+	replyMode string
 }
 
 // Dashboard regroupe ce dont l'écran a besoin en un seul appel.
@@ -38,8 +40,15 @@ func (s *DashboardService) Load(ctx context.Context, filter, query string) (Dash
 	return Dashboard{Threads: threads, Counts: counts, StatusDir: s.statusDir}, nil
 }
 
-// OpenThread ouvre la page claude.ai du thread dans une fenêtre dédiée de l'app.
-// C'est là que tu réponds, au clavier ou en dictée macOS : le message part de ton compte.
+// Modes d'ouverture du bouton Répondre.
+const (
+	ReplyClaudeApp = "claude-app" // app Claude pour Mac, déjà connectée (défaut)
+	ReplyBrowser   = "browser"    // navigateur par défaut
+	ReplyWindow    = "window"     // fenêtre intégrée à MultiClaude (connexion claude.ai à faire une fois)
+)
+
+// OpenThread ouvre le thread là où tu peux répondre, au clavier ou en dictée macOS.
+// Le message part toujours de ton compte claude.ai.
 func (s *DashboardService) OpenThread(ctx context.Context, id string) error {
 	t, err := s.store.Thread(ctx, id)
 	if err != nil {
@@ -48,19 +57,41 @@ func (s *DashboardService) OpenThread(ctx context.Context, id string) error {
 	if !strings.HasPrefix(t.URL, "https://claude.ai/") {
 		return fmt.Errorf("aucun lien claude.ai pour ce thread")
 	}
+	switch s.replyMode {
+	case ReplyWindow:
+		s.openWindow(t.ID, t.ProjectName+" · "+t.Title, t.URL)
+		return nil
+	case ReplyBrowser:
+		return openURL(ctx, "", t.URL)
+	default:
+		if err := openURL(ctx, "Claude", t.URL); err != nil {
+			return openURL(ctx, "", t.URL)
+		}
+		return nil
+	}
+}
+
+func (s *DashboardService) openWindow(id, title, url string) {
 	name := "thread-" + id
 	if w, ok := s.app.Window.GetByName(name); ok {
 		w.Show()
 		w.Focus()
-		return nil
+		return
 	}
 	s.app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:   name,
-		Title:  t.ProjectName + " · " + t.Title,
-		Width:  980,
-		Height: 900,
-		URL:    t.URL,
+		Name: name, Title: title, Width: 980, Height: 900, URL: url,
 	})
+}
+
+// openURL passe par la commande macOS open, avec une app précise si app n'est pas vide.
+func openURL(ctx context.Context, app, url string) error {
+	args := []string{url}
+	if app != "" {
+		args = []string{"-a", app, url}
+	}
+	if out, err := exec.CommandContext(ctx, "/usr/bin/open", args...).CombinedOutput(); err != nil {
+		return fmt.Errorf("ouverture de %s : %w : %s", url, err, strings.TrimSpace(string(out)))
+	}
 	return nil
 }
 
