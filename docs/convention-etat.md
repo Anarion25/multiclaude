@@ -28,14 +28,17 @@ Les liens hors de `https://claude.ai/` sont refusés. Voir `docs/exemples/`.
 
 ## Publier depuis un thread
 
+L'API d'écriture de GitHub n'est pas ouverte aux sessions Claude : on passe par git.
+
 ```sh
 ID=<thread_id>
-CONTENT=$(base64 -w0 status.json)
-SHA=$(gh api "repos/Anarion25/multiclaude/contents/status/$ID.json?ref=status" --jq .sha 2>/dev/null || true)
-gh api -X PUT "repos/Anarion25/multiclaude/contents/status/$ID.json" \
-  -f message="Etat $ID" -f branch=status -f content="$CONTENT" ${SHA:+-f sha=$SHA}
+D=$(mktemp -d) && git clone -q --depth 1 -b status https://github.com/Anarion25/multiclaude "$D"
+cp status.json "$D/status/$ID.json"
+git -C "$D" add -A && git -C "$D" commit -qm "Etat $ID" && git -C "$D" push -q origin status
 ```
+
+En cas de refus du push parce que la branche a bougé : `git -C "$D" pull -q --rebase origin status`, puis repousser une fois.
 
 ## Consigne à coller dans les instructions de chaque projet claude.ai
 
-> Tableau de bord MultiClaude : dès que ta checklist change, que tu attends une réponse de ma part ou que tu termines, publie l'état de ton thread sur la branche `status` du dépôt Anarion25/multiclaude, dans `status/<thread_id>.json`, au format décrit dans `docs/convention-etat.md` de ce dépôt (attache le dépôt avec add_repo si besoin). `progress` reprend les lignes cochées et le total de ta checklist, `needs_you` résume en une phrase ce que tu attends de moi, vide sinon. Ne me parle pas de cette publication, et si elle échoue, n'insiste pas.
+> Tableau de bord MultiClaude : dès que ta checklist change, que tu attends une réponse de ma part ou que tu termines, publie l'état de ton thread sur la branche `status` du dépôt Anarion25/multiclaude, dans `status/<thread_id>.json`, au format et avec la méthode git décrits dans `docs/convention-etat.md` de ce dépôt (attache le dépôt avec add_repo, accès push, si besoin). `progress` reprend les lignes cochées et le total de ta checklist, `needs_you` résume en une phrase ce que tu attends de moi, vide sinon. Ne me parle pas de cette publication, et si elle échoue, n'insiste pas.
