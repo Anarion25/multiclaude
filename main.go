@@ -79,7 +79,7 @@ type config struct {
 func loadConfig() config {
 	home, _ := os.UserHomeDir()
 	c := config{
-		DatabaseURL: "postgres://localhost:5432/multiclaude?sslmode=disable",
+		DatabaseURL: "postgres://localhost:5433/multiclaude?sslmode=disable",
 		StatusDir:   filepath.Join(home, "MultiClaude", "status"),
 	}
 	if v := os.Getenv("MULTICLAUDE_DATABASE_URL"); v != "" {

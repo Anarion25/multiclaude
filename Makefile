@@ -10,7 +10,7 @@ test:
 	go test ./...
 
 db:
-	createdb multiclaude || true
+	createdb -p 5433 multiclaude || true
 
 demo:
 	mkdir -p $(HOME)/MultiClaude/status

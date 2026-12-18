@@ -23,7 +23,7 @@ Configuration par variables d'environnement :
 
 | Variable | Défaut |
 |---|---|
-| `MULTICLAUDE_DATABASE_URL` | `postgres://localhost:5432/multiclaude?sslmode=disable` |
+| `MULTICLAUDE_DATABASE_URL` | `postgres://localhost:5433/multiclaude?sslmode=disable` |
 | `MULTICLAUDE_STATUS_DIR` | `~/MultiClaude/status` |
 
 Les migrations s'appliquent au démarrage.
@@ -32,7 +32,7 @@ Les migrations s'appliquent au démarrage.
 
 ```sh
 createdb multiclaude_test
-MULTICLAUDE_TEST_DATABASE_URL=postgres://localhost:5432/multiclaude_test?sslmode=disable make test
+MULTICLAUDE_TEST_DATABASE_URL=postgres://localhost:5433/multiclaude_test?sslmode=disable make test
 ```
 
 ## Limites connues
